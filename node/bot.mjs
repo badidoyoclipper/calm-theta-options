@@ -249,7 +249,20 @@ async function placeOrder(ctx, { symbol, side, qty, effect }) {
   };
   const accepted = await apiJson(ctx.apiKey, '/v1/orders', { method: 'POST', body: JSON.stringify(body) });
   ctx.state.orders += 1;
-  const order = accepted.order || {};
+  let order = accepted.order || {};
+  // Paper fills land after a short venue delay, so the accepted snapshot can
+  // show filled_qty 0 for an order that fills a second later. Poll the order
+  // briefly so the fill count and sleeve state reflect reality, otherwise the
+  // bot would treat a filled entry as refused and sit out its cooldown.
+  for (let i = 0; i < 8 && Number(order.filled_qty || 0) === 0 && order.id
+       && order.status !== 'cancelled' && order.status !== 'rejected'; i++) {
+    await new Promise((r) => setTimeout(r, 3000));
+    try {
+      const fresh = await apiJson(ctx.apiKey, `/v1/orders/${order.id}`);
+      order = fresh.order || fresh;
+    } catch { break; }
+  }
+  accepted.order = order;
   const filledQty = Number(order.filled_qty || 0);
   if (filledQty > 0) ctx.state.fills += 1;
   log(`${side} ${qty} ${symbol} (${effect}) id=${clientOrderId} status=${order.status} filled=${order.filled_qty} avg=${order.avg_fill_price ?? '-'}`);

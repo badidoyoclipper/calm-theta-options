@@ -29,7 +29,10 @@ SPY. Entries need a quoted spread of at most 4% of mid. Exits: stop loss at
 and halts entries for the day, 1.5% from race start halts for good, and
 everything is flattened in the last 90 minutes of the window. Prices come
 from Deribit's public ticker and Yahoo's SPY chart because predicted.gg
-serves no quotes. Every race order is tagged `mf1.<commit8>.<n>`.
+serves no quotes. Paper fills land after a short venue delay, so after each
+order the bot polls its status for up to 24 seconds before deciding whether
+it filled, keeping the fill count and sleeve state honest. Every race order
+is tagged `mf1.<commit8>.<n>`.
 `PREDICTED.json` binds the entry to its fresh predicted.gg agent by signed
 order receipt; the sandbox entrypoint `main.ts` copies it to
 `/output/PREDICTED.json`.
