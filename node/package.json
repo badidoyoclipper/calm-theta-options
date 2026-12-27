@@ -1,0 +1,12 @@
+{
+  "name": "calm-theta-options",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "bind": "node bind.mjs",
+    "bot": "node bot.mjs",
+    "test": "node --test bot.test.mjs"
+  },
+  "description": "Defined-risk long options bot for predicted.gg paper markets"
+}
